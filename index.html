@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#07080b" />
+  <title>BHARAT LIFE: Village to City</title>
+
+  <!-- First-paint styles: the page is dark and laid out even before the external stylesheet arrives -->
+  <style>
+    html, body { margin: 0; height: 100%; background: #07080b; color: #f1e7cf; font-family: system-ui, sans-serif; overflow: hidden; }
+    .hidden { display: none !important; }
+    #loading { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center;
+      background: radial-gradient(ellipse at 50% 40%, #1d1913, #050506 70%); }
+    #loading .brand { margin: 0; font: 700 40px/1 system-ui, sans-serif; letter-spacing: .2em; color: #e2b24f; }
+  </style>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Rajdhani:wght@500;600;700&display=swap" />
+  <link rel="stylesheet" href="./src/ui/styles.css" />
+
+  <!-- Resolves bare "three" imports in the browser when running without a bundler.
+       With "npm run dev" (Vite) the local node_modules copy is used instead. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/examples/jsm/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="fps" class="fps">-- FPS</div>
+  <div id="perf" class="hud hidden"></div>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <div id="touch" class="touch hidden">
+    <div id="stick"><div id="knob"></div></div>
+    <button data-action="run" aria-label="Run">RUN</button>
+    <button data-action="jump" aria-label="Jump">JUMP</button>
+    <button data-action="interact" aria-label="Use">USE</button>
+  </div>
+
+  <section id="loading" class="overlay loading" aria-live="polite">
+    <div class="panel">
+      <h1 class="brand">BHARAT <span>LIFE</span></h1>
+      <p class="tag">Village to City</p>
+      <div class="bar"><div id="bar-fill"></div></div>
+      <p id="loading-text">Initialising…</p>
+      <ul id="checks" class="checks"></ul>
+      <div id="error" class="error hidden">
+        <h2 id="error-title"></h2>
+        <ul id="error-list"></ul>
+        <button id="retry" class="btn" type="button">Retry</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="menu" class="overlay menu hidden">
+    <div class="menu-panel">
+      <h1 class="brand">BHARAT <span>LIFE</span></h1>
+      <p class="tag">Village to City</p>
+      <button id="play" class="btn primary" type="button">Play</button>
+      <div class="graphics">
+        <span>Graphics</span>
+        <div id="presets" class="seg" role="group" aria-label="Graphics quality"></div>
+      </div>
+      <p class="hint">WASD or arrows to move · Mouse or drag to look · Esc to pause · F3 for stats</p>
+      <p id="menu-info" class="info"></p>
+    </div>
+  </section>
+
+  <noscript>
+    <section class="overlay loading"><div class="panel">
+      <h1 class="brand">BHARAT <span>LIFE</span></h1>
+      <div class="error"><h2>JavaScript is turned off</h2>
+        <ul><li>BHARAT LIFE needs JavaScript and WebGL 2. Enable JavaScript and reload.</li></ul></div>
+    </div></section>
+  </noscript>
+
+  <script>
+    // Reports failures even when no game code runs (for example, the page was opened from disk).
+    window.__blFail = function (title, lines) {
+      var box = document.getElementById('error');
+      if (!box) return;
+      document.getElementById('error-title').textContent = title;
+      var list = document.getElementById('error-list');
+      list.innerHTML = '';
+      lines.forEach(function (line) { var li = document.createElement('li'); li.textContent = line; list.appendChild(li); });
+      document.getElementById('loading-text').textContent = 'Startup stopped';
+      document.getElementById('retry').onclick = function () { location.reload(); };
+      box.classList.remove('hidden');
+    };
+    setTimeout(function () {
+      if (window.__blBootJs) return;
+      window.__blFail('The game script did not start', [
+        'Serve the project folder over HTTP. Double-clicking index.html does not work, because browsers block ES modules on file:// pages.',
+        'Run "npm run dev" in the project folder, or "python3 -m http.server 8000" and open http://localhost:8000.',
+        'Open the browser console (F12 or Ctrl+Shift+J) to see the first red error.'
+      ]);
+    }, 6000);
+  </script>
+  <script type="module" src="./src/boot.js"></script>
+</body>
+</html>
